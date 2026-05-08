@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz App</title>
+
+<style>
+:root{
+  --primary:#2563eb;
+  --success:#16a34a;
+  --danger:#dc2626;
+  --light:#f3f4f6;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Segoe UI', sans-serif;
+}
+
+body{
+  background:var(--light);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+
+.container{
+  background:white;
+  padding:25px;
+  width:420px;
+  border-radius:12px;
+  box-shadow:0 6px 20px rgba(0,0,0,0.1);
+}
+
+h2{
+  margin-bottom:15px;
+}
+
+#timer{
+  font-size:18px;
+  margin-bottom:10px;
+}
+
+.option{
+  display:block;
+  width:100%;
+  padding:10px;
+  margin:8px 0;
+  border:none;
+  border-radius:6px;
+  background:#e5e7eb;
+  cursor:pointer;
+  text-align:left;
+}
+
+.option:hover{
+  background:#dbeafe;
+}
+
+.correct{
+  background:var(--success) !important;
+  color:white;
+}
+
+.wrong{
+  background:var(--danger) !important;
+  color:white;
+}
+
+button.next{
+  margin-top:15px;
+  padding:10px;
+  width:100%;
+  background:var(--primary);
+  color:white;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2 id="question">Loading...</h2>
+
+<div id="timer">Time: 15</div>
+
+<div id="options"></div>
+
+<button class="next" onclick="nextQuestion()">Next</button>
+
+<div id="score" style="margin-top:10px;">Score: 0</div>
+
+</div>
+
+<script>
+
+const quizData = [
+{
+question:"What does HTML stand for?",
+options:["Hyper Text Markup Language","High Tech Modern Language","Hyper Transfer Markup Level","Home Tool Markup Language"],
+answer:"Hyper Text Markup Language"
+},
+{
+question:"Which language is used for styling websites?",
+options:["Python","CSS","Java","C++"],
+answer:"CSS"
+},
+{
+question:"Which JavaScript method selects an element?",
+options:["querySelector","getPython","selectHTML","fetchElement"],
+answer:"querySelector"
+}
+];
+
+let currentQuestion = 0;
+let score = 0;
+let timer;
+let timeLeft = 15;
+
+const questionEl = document.getElementById("question");
+const optionsEl = document.getElementById("options");
+const timerEl = document.getElementById("timer");
+const scoreEl = document.getElementById("score");
+
+function loadQuestion(){
+
+clearInterval(timer);
+timeLeft = 15;
+startTimer();
+
+const q = quizData[currentQuestion];
+questionEl.innerText = `Level ${currentQuestion+1}: ${q.question}`;
+optionsEl.innerHTML="";
+
+q.options.forEach(option=>{
+
+const btn = document.createElement("button");
+btn.className = "option";
+btn.innerText = option;
+
+btn.onclick = () => selectAnswer(btn, option);
+
+optionsEl.appendChild(btn);
+
+});
+
+}
+
+function startTimer(){
+
+timerEl.innerText = `Time: ${timeLeft}`;
+
+timer = setInterval(()=>{
+
+timeLeft--;
+timerEl.innerText = `Time: ${timeLeft}`;
+
+if(timeLeft <= 0){
+clearInterval(timer);
+nextQuestion();
+}
+
+},1000);
+
+}
+
+function selectAnswer(button, selected){
+
+clearInterval(timer);
+
+const correct = quizData[currentQuestion].answer;
+const buttons = document.querySelectorAll(".option");
+
+buttons.forEach(btn=>{
+btn.disabled = true;
+
+if(btn.innerText === correct){
+btn.classList.add("correct");
+}
+});
+
+if(selected === correct){
+score++;
+scoreEl.innerText = `Score: ${score}`;
+}else{
+button.classList.add("wrong");
+}
+
+}
+
+function nextQuestion(){
+
+currentQuestion++;
+
+if(currentQuestion < quizData.length){
+loadQuestion();
+}else{
+questionEl.innerText = `Quiz Completed! Final Score: ${score}/${quizData.length}`;
+optionsEl.innerHTML="";
+timerEl.innerText="";
+document.querySelector(".next").style.display="none";
+}
+
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
